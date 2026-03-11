@@ -197,3 +197,60 @@ exports.getMe = async (req, res, next) => {
     next(error);
   }
 };
+
+exports.updateAdmin = async (req, res, next) => {
+  try {
+    const { nom, email, currentPassword, newPassword } = req.body;
+
+    if (req.user.role !== 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Non autorisé'
+      });
+    }
+
+    const admin = await Admin.findById(req.user._id).select('+password');
+
+    if (!admin) {
+      return res.status(404).json({
+        success: false,
+        message: 'Admin non trouvé'
+      });
+    }
+
+    if (newPassword) {
+      if (!currentPassword) {
+        return res.status(400).json({
+          success: false,
+          message: 'Mot de passe actuel requis pour changer le mot de passe'
+        });
+      }
+
+      const isMatch = await admin.comparePassword(currentPassword);
+
+      if (!isMatch) {
+        return res.status(401).json({
+          success: false,
+          message: 'Mot de passe actuel incorrect'
+        });
+      }
+
+      admin.password = newPassword;
+    }
+
+    if (nom) admin.nom = nom;
+    if (email) admin.email = email;
+
+    await admin.save();
+
+    const updatedAdmin = await Admin.findById(admin._id).select('-password');
+
+    res.status(200).json({
+      success: true,
+      message: 'Profil admin modifié avec succès',
+      data: updatedAdmin
+    });
+  } catch (error) {
+    next(error);
+  }
+};

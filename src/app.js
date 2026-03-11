@@ -13,6 +13,7 @@ const competitionRoutes = require('./routes/competitionRoutes');
 const inscriptionRoutes = require('./routes/inscriptionRoutes');
 const resultatRoutes = require('./routes/resultatRoutes');
 const classementRoutes = require('./routes/classementRoutes');
+const emailRoutes = require('./routes/emailRoutes');
 
 const app = express();
 
@@ -48,7 +49,8 @@ app.get('/', (req, res) => {
       competitions: '/api/competitions',
       inscriptions: '/api/inscriptions',
       resultats: '/api/resultats',
-      classements: '/api/classements'
+      classements: '/api/classements',
+      emails: '/api/emails'
     }
   });
 });
@@ -60,6 +62,7 @@ app.use('/api/competitions', competitionRoutes);
 app.use('/api/inscriptions', inscriptionRoutes);
 app.use('/api/resultats', resultatRoutes);
 app.use('/api/classements', classementRoutes);
+app.use('/api/emails', emailRoutes);
 
 app.all('*', (req, res) => {
   res.status(404).json({

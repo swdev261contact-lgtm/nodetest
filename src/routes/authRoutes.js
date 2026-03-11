@@ -7,7 +7,8 @@ const {
   loginJoueur,
   loginClub,
   loginAdmin,
-  getMe
+  getMe,
+  updateAdmin
 } = require('../controllers/authController');
 
 const router = express.Router();
@@ -58,5 +59,16 @@ router.post(
 );
 
 router.get('/me', protect, getMe);
+
+router.put(
+  '/admin/update',
+  protect,
+  [
+    body('email').optional().isEmail().withMessage('Email invalide'),
+    body('newPassword').optional().isLength({ min: 6 }).withMessage('Le nouveau mot de passe doit contenir au moins 6 caractères'),
+    validate
+  ],
+  updateAdmin
+);
 
 module.exports = router;
